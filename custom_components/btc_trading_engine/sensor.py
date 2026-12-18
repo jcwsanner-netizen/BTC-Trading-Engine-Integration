@@ -35,12 +35,16 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
     await coordinator.async_config_entry_first_refresh()
     async_add_entities([
         BtcEngineSensor(coordinator,"price_eur","BTC koers","EUR","mdi:bitcoin"),
-        BtcEngineSensor(coordinator,"signal","Trading signaal",None,"mdi:chart-line"),
+         BtcEngineSensor(coordinator,"signal","Trading signaal",None,"mdi:chart-line"),
+         BtcEngineSensor(coordinator,"market_regime","Marktregime",None,"mdi:chart-areaspline"),
+         BtcEngineSensor(coordinator,"strategy","Strategie",None,"mdi:strategy"),
+         BtcEngineSensor(coordinator,"position","Actieve positie",None,"mdi:wallet-outline"),
         BtcEngineSensor(coordinator,"equity_eur","Paper portefeuille","EUR","mdi:wallet"),
         BtcEngineSensor(coordinator,"pnl_eur","Paper resultaat","EUR","mdi:cash"),
         BtcEngineSensor(coordinator,"pnl_percent","Paper resultaat percentage","%","mdi:percent"),
         BtcEngineSensor(coordinator,"cash_eur","Paper cash","EUR","mdi:cash-multiple"),
-        BtcEngineSensor(coordinator,"btc","Paper BTC","BTC","mdi:bitcoin"),
+         BtcEngineSensor(coordinator,"btc","Paper BTC","BTC","mdi:bitcoin"),
+         BtcEngineSensor(coordinator,"total_pnl_eur","Totale winst/verlies","EUR","mdi:cash-plus"),
         BtcEngineSensor(coordinator,"rsi14","RSI 14",None,"mdi:chart-bell-curve",("four_hour","rsi14")),
         BtcEngineSensor(coordinator,"ema20","EMA 20","EUR","mdi:chart-line",("four_hour","ema20")),
         BtcEngineSensor(coordinator,"ema50","EMA 50","EUR","mdi:chart-line",("four_hour","ema50")),
@@ -59,7 +63,7 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
         BtcEngineSensor(coordinator,"data_age_seconds","Leeftijd marktdata","s","mdi:clock-alert"),
         BtcEngineSensor(coordinator,"daily_trend_filter","Dagtrend filter",None,"mdi:filter",("signal_filters","daily_trend_ok")),
         BtcEngineSensor(coordinator,"four_hour_momentum_filter","4-uurs momentumfilter",None,"mdi:filter",("signal_filters","four_hour_momentum_ok")),
-        BtcEngineSensor(coordinator,"rsi_filter","RSI-filter",None,"mdi:filter",("filter_diagnostics","all_filters","rsi_in_buy_range")),
+         BtcEngineSensor(coordinator,"rsi_filter","RSI-filter",None,"mdi:filter",("filter_diagnostics","all_filters","rsi_in_entry_range")),
         BtcEngineSensor(coordinator,"cash_filter","Cash beschikbaar",None,"mdi:cash-check",("signal_filters","has_cash_for_buy")),
         BtcEngineSensor(coordinator,"btc_filter","BTC beschikbaar",None,"mdi:bitcoin",("signal_filters","has_btc_for_sell")),
         BtcEngineSensor(coordinator,"filter_reason","Filterreden",None,"mdi:filter-variant",("filter_diagnostics","reason_code")),
@@ -100,4 +104,6 @@ class BtcEngineSensor(CoordinatorEntity, SensorEntity):
             "last_error":data.get("last_error"),
             "data_valid":data.get("data_valid"),
             "data_age_seconds":data.get("data_age_seconds"),
-            "poll_seconds":data.get("poll_seconds"),"paper_trading":data.get("paper_trading")}
+            "poll_seconds":data.get("poll_seconds"),"paper_trading":data.get("paper_trading"),
+            "market_regime":data.get("market_regime"),"regime_reason":data.get("regime_reason"),
+            "strategy":data.get("strategy"),"position":data.get("position")}

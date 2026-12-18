@@ -23,7 +23,8 @@ Example:
 The integration reads `/api/status` and creates sensors for BTC/EUR price,
 signal, paper portfolio value, paper P/L, cash, BTC holdings, RSI, indicator
 filters, engine health, data age, filter diagnostics, and actual candle close
-timestamps. When the engine reports invalid or stale data, market sensors are
+timestamps. Version 0.2.0 also exposes the market regime, strategy, active
+position, and regime explanation. When the engine reports invalid or stale data, market sensors are
 marked unavailable while diagnostic sensors remain available.
 
 This integration only reads the app's status API. It does not place cryptocurrency orders or enable live trading.
