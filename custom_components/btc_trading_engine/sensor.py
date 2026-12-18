@@ -7,7 +7,17 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator, UpdateFailed
 
+from .value import get_nested_value
+
 _LOGGER = logging.getLogger(__name__)
+DIAGNOSTIC_KEYS = {
+    "engine_status",
+    "last_successful_analysis_at",
+    "last_error",
+    "data_valid",
+    "data_age_seconds",
+    "filter_reason",
+}
 
 async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
     host, port = entry.data[CONF_HOST], entry.data[CONF_PORT]
@@ -40,10 +50,19 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
         BtcEngineSensor(coordinator,"daily_trend","Dagtrend positief",None,"mdi:trending-up",("daily","trend_ok")),
         BtcEngineSensor(coordinator,"daily_ema50","Dag EMA 50","EUR","mdi:chart-line",("daily","ema50")),
         BtcEngineSensor(coordinator,"daily_ema200","Dag EMA 200","EUR","mdi:chart-line",("daily","ema200")),
-        BtcEngineSensor(coordinator,"closed_4h_candle_at","Laatste gesloten 4-uurs candle",None,"mdi:clock-check"),
-        BtcEngineSensor(coordinator,"closed_daily_candle_at","Laatste gesloten dagcandle",None,"mdi:clock-check"),
+        BtcEngineSensor(coordinator,"closed_4h_candle_closed_at","Laatste gesloten 4-uurs candle",None,"mdi:clock-check"),
+        BtcEngineSensor(coordinator,"closed_daily_candle_closed_at","Laatste gesloten dagcandle",None,"mdi:clock-check"),
+        BtcEngineSensor(coordinator,"engine_status","Engine status",None,"mdi:engine"),
+        BtcEngineSensor(coordinator,"last_successful_analysis_at","Laatste succesvolle analyse",None,"mdi:check-circle"),
+        BtcEngineSensor(coordinator,"last_error","Laatste engine-fout",None,"mdi:alert-circle"),
+        BtcEngineSensor(coordinator,"data_valid","Marktdata geldig",None,"mdi:database-check"),
+        BtcEngineSensor(coordinator,"data_age_seconds","Leeftijd marktdata","s","mdi:clock-alert"),
         BtcEngineSensor(coordinator,"daily_trend_filter","Dagtrend filter",None,"mdi:filter",("signal_filters","daily_trend_ok")),
         BtcEngineSensor(coordinator,"four_hour_momentum_filter","4-uurs momentumfilter",None,"mdi:filter",("signal_filters","four_hour_momentum_ok")),
+        BtcEngineSensor(coordinator,"rsi_filter","RSI-filter",None,"mdi:filter",("filter_diagnostics","all_filters","rsi_in_buy_range")),
+        BtcEngineSensor(coordinator,"cash_filter","Cash beschikbaar",None,"mdi:cash-check",("signal_filters","has_cash_for_buy")),
+        BtcEngineSensor(coordinator,"btc_filter","BTC beschikbaar",None,"mdi:bitcoin",("signal_filters","has_btc_for_sell")),
+        BtcEngineSensor(coordinator,"filter_reason","Filterreden",None,"mdi:filter-variant",("filter_diagnostics","reason_code")),
         BtcEngineSensor(coordinator,"last_signal","Laatste BUY/SELL",None,"mdi:history",("last_signal",)),
         BtcEngineSensor(coordinator,"last_signal_at","Tijd laatste BUY/SELL",None,"mdi:clock-outline",("last_signal_at",)),
         BtcEngineSensor(coordinator,"last_trade_side","Laatste papertransactie",None,"mdi:swap-horizontal",("last_trade","side")),
@@ -59,11 +78,15 @@ class BtcEngineSensor(CoordinatorEntity, SensorEntity):
         self._attr_unique_id = f"btc_trading_engine_{key}"
     @property
     def native_value(self):
-        value = self.coordinator.data
-        for part in self.path:
-            if not isinstance(value, dict): return None
-            value = value.get(part)
-        return value
+        return get_nested_value(self.coordinator.data, self.path)
+
+    @property
+    def available(self):
+        if not self.coordinator.last_update_success:
+            return False
+        if self.key in DIAGNOSTIC_KEYS:
+            return True
+        return self.coordinator.data.get("data_valid", True) is True
     @property
     def extra_state_attributes(self):
         data = self.coordinator.data
@@ -71,4 +94,10 @@ class BtcEngineSensor(CoordinatorEntity, SensorEntity):
             "updated_at":data.get("updated_at"),"last_analysis_at":data.get("last_analysis_at"),
             "last_signal_at":data.get("last_signal_at"),"signal_filters":data.get("signal_filters"),
             "daily":data.get("daily"),"four_hour":data.get("four_hour"),"last_trade":data.get("last_trade"),
+            "filter_diagnostics":data.get("filter_diagnostics"),
+            "engine_status":data.get("engine_status"),
+            "last_successful_analysis_at":data.get("last_successful_analysis_at"),
+            "last_error":data.get("last_error"),
+            "data_valid":data.get("data_valid"),
+            "data_age_seconds":data.get("data_age_seconds"),
             "poll_seconds":data.get("poll_seconds"),"paper_trading":data.get("paper_trading")}

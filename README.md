@@ -20,6 +20,10 @@ Example:
 - Host: `192.168.20.250`
 - Port: `8100`
 
-The integration reads `/api/status` and creates sensors for BTC/EUR price, signal, paper portfolio value, paper P/L, cash, BTC holdings and RSI.
+The integration reads `/api/status` and creates sensors for BTC/EUR price,
+signal, paper portfolio value, paper P/L, cash, BTC holdings, RSI, indicator
+filters, engine health, data age, filter diagnostics, and actual candle close
+timestamps. When the engine reports invalid or stale data, market sensors are
+marked unavailable while diagnostic sensors remain available.
 
 This integration only reads the app's status API. It does not place cryptocurrency orders or enable live trading.
