@@ -17,6 +17,9 @@ DIAGNOSTIC_KEYS = {
     "data_valid",
     "data_age_seconds",
     "filter_reason",
+    "market_regime",
+    "strategy",
+    "position",
 }
 
 async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
